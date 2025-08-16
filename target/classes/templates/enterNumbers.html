@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Enter Numbers</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .tree ul { list-style-type: none; padding-left: 1rem; }
+    .tree li::before { content: "↳ "; }
+    pre { overflow-x:auto; background:#111; color:#eee; padding:1rem; border-radius:.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Binary Search Tree Builder</h1>
+    <form id="numbersForm">
+      <label for="numbers">Enter numbers (comma or space separated):</label>
+      <input id="numbers" name="numbers" type="text" placeholder="e.g. 2, 6, 15, 11, 9, 4, 14, 4, 13" required/>
+      <label class="checkbox">
+        <input type="checkbox" id="balanced" name="balanced" />
+        Return a <strong>balanced</strong> tree (bonus)
+      </label>
+      <div class="actions">
+        <button type="submit">Submit</button>
+        <a class="secondary" href="/previous-trees">Show Previous</a>
+      </div>
+    </form>
+
+    <section id="result" style="display:none;">
+      <h2>Result</h2>
+      <p><strong>Height:</strong> <span id="height"></span></p>
+      <p><strong>In-order traversal:</strong> <span id="inorder"></span></p>
+      <div class="columns">
+        <div>
+          <h3>Tree (JSON)</h3>
+          <pre id="json"></pre>
+        </div>
+        <div class="tree">
+          <h3>Visualization</h3>
+          <div id="viz"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function nodeToUL(node, dir) {
+      if (!node) return "";
+      const badge = dir ? `<span class="dir ${dir}">${dir}</span>` : "";
+      const left  = nodeToUL(node.left,  "L");
+      const right = nodeToUL(node.right, "R");
+      return `<ul><li>${badge}<span class="val">${node.value}</span>${left}${right}</li></ul>`;
+    }
+
+    function prettyJson(obj) {
+      return JSON.stringify(obj, null, 2);
+    }
+
+    document.getElementById('numbersForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const numbers = document.getElementById('numbers').value;
+      const balanced = document.getElementById('balanced').checked;
+      const form = new URLSearchParams();
+      form.append('numbers', numbers);
+      form.append('balanced', balanced ? 'true' : 'false');
+
+      const res = await fetch('/process-numbers', {
+        method: 'POST',
+        headers: {'Content-Type':'application/x-www-form-urlencoded'},
+        body: form.toString()
+      });
+      const data = await res.json();
+
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('json').textContent = prettyJson(data.tree);
+      document.getElementById('height').textContent = data.height;
+      document.getElementById('inorder').textContent = data.inorder.join(', ');
+      document.getElementById('viz').innerHTML = nodeToUL(data.tree);
+      window.scrollTo({ top: document.getElementById('result').offsetTop - 20, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

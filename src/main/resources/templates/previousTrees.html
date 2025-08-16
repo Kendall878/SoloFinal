@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Previous Trees</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    details { border: 1px solid #ddd; border-radius: 8px; padding: .5rem 1rem; background: #ab2a2aa8; }
+    summary { cursor: pointer; font-weight: 600; }
+    pre { overflow-x:auto; background:#111; color:#eee; padding:1rem; border-radius:.5rem; }
+    .tree ul { list-style-type: none; padding-left: 1rem; }
+    .tree li::before { content: "↳ "; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Previous Trees</h1>
+    <p><a class="secondary" href="/enter-numbers">← Back</a></p>
+    <div class="list">
+      <ul>
+        <li th:if="${#lists.isEmpty(records)}">No trees saved yet.</li>
+        <li th:each="rec : ${records}">
+          <details>
+            <summary>
+              <span th:text="'#' + ${rec.id}"></span> •
+              <span th:text="${rec.createdAt}"></span> •
+              <span th:text="${rec.balanced} ? 'balanced' : 'unbalanced'"></span> •
+              input: <code th:text="${rec.inputNumbers}"></code>
+            </summary>
+            <div class="columns">
+              <div>
+                <h3>Tree (JSON)</h3>
+                <pre th:text="${rec.treeJson}"></pre>
+              </div>
+              <div class="tree">
+                <h3>Visualization</h3>
+                <div th:utext="${'<!--render-->'}"></div>
+              </div>
+            </div>
+          </details>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function nodeToUL(node) {
+      if (!node) return "";
+      const left = nodeToUL(node.left);
+      const right = nodeToUL(node.right);
+      return `<ul><li>${node.value}${left}${right}</li></ul>`;
+    }
+    document.querySelectorAll('details').forEach(d => {
+      d.addEventListener('toggle', () => {
+        if (d.open) {
+          const jsonPre = d.querySelector('pre');
+          try {
+            const tree = JSON.parse(jsonPre.textContent);
+            const target = d.querySelector('.tree div');
+            target.innerHTML = nodeToUL(tree);
+          } catch {}
+        }
+      });
+    });
+  </script>
+</body>
+</html>
